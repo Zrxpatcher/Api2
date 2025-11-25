@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prediction Panel Auto Update</title>
+
+<style>
+body{
+    margin:0;
+    padding:0;
+    background:#070b15;
+    font-family: Arial, sans-serif;
+    color:white;
+}
+
+/* TOP PANEL */
+.top-panel{
+    width:100%;
+    padding-top:15px;
+    padding-bottom:10px;
+    background:#070b15;
+}
+
+/* Title */
+.title{
+    font-size:22px;
+    font-weight:700;
+    text-align:center;
+}
+
+/* SMALL Prediction Box*/
+.prediction-box{
+    margin:15px auto;
+    width:55%;
+    border:3px solid #ff7300;
+    padding:12px 0;
+    border-radius:12px;
+    text-align:center;
+}
+.prediction-title{
+    font-size:20px;
+    font-weight:700;
+}
+.prediction-value{
+    margin-top:5px;
+    font-size:26px;
+    font-weight:700;
+    color:#ffe600;
+    text-shadow:0 0 10px #ffe600;
+}
+
+/* Left & Right */
+.row{
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    padding:0 20px;
+}
+.label{
+    font-size:18px;
+    font-weight:600;
+}
+
+.circle{
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    box-shadow:0 0 15px;
+}
+
+.number-ball{
+    width:60px;
+    height:60px;
+    background: radial-gradient(circle, #ff5c5c, #c40000);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:26px;
+    font-weight:700;
+    color:white;
+    box-shadow:0 0 15px red;
+}
+
+.period{
+    text-align:center;
+    margin-top:8px;
+    font-size:18px;
+    color:#00ff37;
+}
+
+/* WEBVIEW */
+.webview-box{
+    width:100%;
+    height:55vh;
+    margin-top:5px;
+}
+.webview-box iframe{
+    width:100%;
+    height:100%;
+    border:none;
+}
+</style>
+
+</head>
+<body>
+
+<div class="top-panel">
+
+    <div class="title">HARSH BHAI NUMBER PANEL</div>
+
+    <div class="prediction-box">
+        <div class="prediction-title">PREDICTION</div>
+        <div class="prediction-value" id="predictText">Loading...</div>
+    </div>
+
+    <div class="row">
+        <div>
+            <div class="label">COLOUR</div>
+            <div class="circle" id="colorCircle"></div>
+        </div>
+
+        <div>
+            <div class="label">NUMBER</div>
+            <div class="number-ball" id="numberBall">-</div>
+        </div>
+    </div>
+
+    <div class="period" id="periodBox">PERIOD - Loading...</div>
+</div>
+
+<!-- WEBVIEW -->
+<div class="webview-box">
+    <iframe src="https://jalwaclub4.com/#/register?invitationCode=67418205513"></iframe>
+</div>
+
+<script>
+
+// ------------ FETCH API FUNCTION ------------
+async function fetchGameResult() {
+  try {
+    const timestamp = Date.now();
+
+    const response = await fetch(
+      `https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json?ts=${timestamp}`
+    );
+
+    const data = await response.json();
+
+    return data?.data?.[0] || null;
+
+  } catch (e) {
+    console.error("API Error", e);
+    return null;
+  }
+}
+
+// ------------ UPDATE UI FUNCTION ------------
+async function updateUI(){
+
+    const result = await fetchGameResult();
+
+    if(!result) return;
+
+    let num = result.number;
+    let period = result.issue;
+
+    // Update number
+    document.getElementById("numberBall").innerHTML = num;
+
+    // Update period
+    document.getElementById("periodBox").innerHTML = "PERIOD - " + period;
+
+    // Update Color
+    let circle = document.getElementById("colorCircle");
+
+    if(num % 2 === 0){
+        circle.style.background = "#1aff00";
+        circle.style.boxShadow = "0 0 15px #1aff00";
+    } else {
+        circle.style.background = "red";
+        circle.style.boxShadow = "0 0 15px red";
+    }
+
+    // Prediction logic
+    let pred = (num <= 4) ? "Small" : "Big";
+    document.getElementById("predictText").innerHTML = pred;
+}
+
+// FIRST CALL
+updateUI();
+
+// AUTO UPDATE EVERY 30 SECONDS
+setInterval(updateUI, 30000);
+
+</script>
+
+</body>
+</html>
